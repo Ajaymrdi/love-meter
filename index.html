@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Compatibility Calculator</title>
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4ZWTBJT5NG"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-4ZWTBJT5NG');
+</script>
+
+<style>
+:root{
+  --glass: rgba(255,255,255,0.25);
+  --border: rgba(255,255,255,0.4);
+  --love-gradient: linear-gradient(to right,#ff758c,#ff7eb3);
+  --shadow: 0 8px 32px rgba(31,38,135,0.37);
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Segoe UI,Tahoma,Verdana,sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  overflow:hidden;
+  position:relative;
+}
+
+/* Floating Hearts */
+.hearts{
+  position:absolute;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  z-index:0;
+}
+
+.heart{
+  position:absolute;
+  bottom:-40px;
+  color:rgba(255,255,255,0.4);
+  animation:float 8s linear infinite;
+}
+
+@keyframes float{
+  0%{transform:translateY(0);opacity:0}
+  20%{opacity:.7}
+  100%{transform:translateY(-110vh);opacity:0}
+}
+
+/* Card */
+.card{
+  z-index:10;
+  width:90%;
+  max-width:420px;
+  background:var(--glass);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:2rem;
+  text-align:center;
+  box-shadow:var(--shadow);
+  color:white;
+}
+
+h1{
+  margin-bottom:.5rem;
+}
+
+.subtitle{
+  margin-bottom:1.5rem;
+  opacity:.9;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  margin-bottom:1rem;
+  border:none;
+  border-radius:10px;
+  outline:none;
+  background:rgba(255,255,255,0.8);
+  font-size:1rem;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:600;
+  margin-top:.5rem;
+}
+
+.calc{
+  background:var(--love-gradient);
+  color:white;
+}
+
+.reset{
+  background:transparent;
+  border:2px solid rgba(255,255,255,.5);
+  color:white;
+}
+
+/* Result */
+.result{
+  margin-top:1.5rem;
+  display:none;
+}
+
+.percent{
+  font-size:3.5rem;
+  font-weight:800;
+  margin-bottom:.5rem;
+}
+
+.progress{
+  width:100%;
+  height:10px;
+  background:rgba(255,255,255,.3);
+  border-radius:10px;
+  overflow:hidden;
+  margin-bottom:1rem;
+}
+
+.fill{
+  width:0%;
+  height:100%;
+  background:var(--love-gradient);
+  transition:width 1.5s ease;
+}
+
+.message{
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hearts" id="hearts"></div>
+
+<div class="card">
+  <h1>Love Calculator</h1>
+  <p class="subtitle">Check your compatibility 💕</p>
+
+  <input type="text" id="name1" placeholder="Your Name">
+  <input type="text" id="name2" placeholder="Partner's Name">
+
+  <button class="calc" onclick="calculate()">Calculate</button>
+
+  <div class="result" id="result">
+    <div class="percent" id="percent">0%</div>
+    <div class="progress">
+      <div class="fill" id="fill"></div>
+    </div>
+    <div class="message" id="message"></div>
+    <button class="reset" onclick="resetApp()">Try Again</button>
+  </div>
+</div>
+
+<script>
+
+// Floating hearts
+function createHearts(){
+  const container = document.getElementById("hearts");
+  for(let i=0;i<15;i++){
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML="❤";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(10+Math.random()*20)+"px";
+    heart.style.animationDuration=(5+Math.random()*5)+"s";
+    container.appendChild(heart);
+  }
+}
+createHearts();
+
+// Deterministic Love Score
+function generateScore(name1,name2){
+  const combined = (name1+name2).toLowerCase();
+  let total=0;
+  for(let i=0;i<combined.length;i++){
+    total+=combined.charCodeAt(i);
+  }
+  return 50 + (total % 51);
+}
+
+function calculate(){
+  const n1=document.getElementById("name1").value.trim();
+  const n2=document.getElementById("name2").value.trim();
+  if(!n1||!n2){
+    alert("Enter both names ❤️");
+    return;
+  }
+
+  const score=generateScore(n1,n2);
+  const result=document.getElementById("result");
+  const percent=document.getElementById("percent");
+  const fill=document.getElementById("fill");
+  const message=document.getElementById("message");
+
+  result.style.display="block";
+  fill.style.width=score+"%";
+
+  let count=0;
+  const counter=setInterval(()=>{
+    if(count>=score){
+      clearInterval(counter);
+    }else{
+      count++;
+      percent.innerText=count+"%";
+    }
+  },15);
+
+  if(score>=90) message.innerText="Soulmates ❤️";
+  else if(score>=75) message.innerText="Strong Bond 💖";
+  else message.innerText="Good Chemistry 💕";
+}
+
+function resetApp(){
+  document.getElementById("result").style.display="none";
+  document.getElementById("fill").style.width="0%";
+  document.getElementById("name1").value="";
+  document.getElementById("name2").value="";
+}
+</script>
+
+</body>
+</html>
